@@ -40,6 +40,6 @@ lake env lean verification/Audit.lean
 [`Solution.lean`](Solution.lean) proves it. The comparator configuration checks
 the statement and permits `propext`, `Classical.choice`, and `Quot.sound`.
 On Linux with bubblewrap, run `bash scripts/verify-comparator.sh` to replay the
-proof with Lean, `nanoda`, and `con-ron`.
+proof with Lean, `nanoda`, and `con-ron`. GitHub Actions runs both checks.
 
 Licensed under [Apache-2.0](LICENSE).
