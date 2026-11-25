@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Strict planar Neumann–Dirichlet eigenvalue comparison"
+  description: >-
+    A Lean 4 development of the strict two-place eigenvalue shift for bounded
+    connected planar Lipschitz domains. The weak Laplace eigenvalues are
+    indexed from one and counted with multiplicity.
+  authors:
+    - "Yulong Li"
+    - "Quanyu Tang"
+    - "Zuoqin Wang"
+    - "Haiqi Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Quanyu Tang"
+
+classification:
+  arxiv: ["math.SP", "math.AP"]
+  msc2020: ["35P15", "35J05"]
+
+sources:
+  - title: "Strict planar Neumann–Dirichlet comparison"
+    authors:
+      - "Yulong Li"
+      - "Quanyu Tang"
+      - "Zuoqin Wang"
+      - "Haiqi Zhang"
+    type: "paper"
+    location: "Main theorem on the strict two-place shift"
+    relationship: "formalizes"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Codex"]
+      framework: "Lean 4 and Mathlib"
+      prompting_notes: "Codex worked from the authors’ original informal proof."
+
+related_formalizations:
+  - id: "https://github.com/QuanyuTang/neumann-eigenvalue-product-formalization/tree/366c832137b28b3add0953fecc70b43bc7acf0e1"
+    relationship: "builds-on"
+    note: "The real Sobolev and Lipschitz-domain infrastructure is reused in the weak spectral development."
+
+review:
+  status: "unchecked"
+  notes: "The main theorem is machine-checked in Lean 4.35.0. The release includes a standard-axiom audit and Palomar comparator configuration."
+
+alignment:
+  namespace: "PalomarPlanarComparison"
+  statements:
+    - source: "Main theorem on the strict two-place eigenvalue shift"
+      lean: "PalomarPlanarComparison.main_result"
+      module: "Challenge.lean and Solution.lean"
+
+acknowledgements: "Lean 4, Mathlib, and Codex."

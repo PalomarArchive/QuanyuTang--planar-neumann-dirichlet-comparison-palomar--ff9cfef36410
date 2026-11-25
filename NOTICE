@@ -1,0 +1,14 @@
+The modules under NeumannProduct are reused from the Neumann eigenvalue
+product formalization of Quanyu Tang and Zuoqin Wang, distributed under the
+Apache License, Version 2.0. They supply the real weak Sobolev space and
+the compact embedding on bounded Lipschitz domains.
+
+https://github.com/QuanyuTang/neumann-eigenvalue-product-formalization/tree/366c832137b28b3add0953fecc70b43bc7acf0e1
+
+The upstream inward-shift cover, mollifier estimates, compact Sobolev embedding,
+and zero-gradient argument adapt the planar Neumann Pólya formalization of
+Quanyu Tang and Zuoqin Wang to the real weak problem in any dimension.
+
+The files in `PlanarEigenvalueComparison/Regularity/` adapt the Weyl lemma,
+harmonic analyticity, and Helmholtz lifting from the FourthRatio project
+at commit `55ff1f42612a01b2fbe4a1eafc618cdcf83c3b75` (Apache-2.0).
