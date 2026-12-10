@@ -6,7 +6,7 @@ Codex formalized the authors’ original informal proof in Lean 4.
 
 ## Theorem
 
-Let $\Omega\subset\mathbb{R}^2$ be a bounded, connected Lipschitz domain. Write
+Let $\Omega\subset\mathbb{R}^2$ be a nonempty bounded Lipschitz open set. Write
 $\lambda_k(\Omega)$ and $\mu_k(\Omega)$ for the Dirichlet and Neumann eigenvalues
 of the nonnegative Laplacian, ordered with multiplicity and indexed from one.
 The Neumann sequence starts at $\mu_1(\Omega)=0$. For every $k\geq 1$,
@@ -16,14 +16,23 @@ $$
 $$
 
 The Lean theorem is [`PalomarPlanarComparison.main_result`](Solution.lean).
+If $\Omega$ has $r$ connected components, the proof also gives
+$\mu_{k+r+1}(\Omega)<\lambda_k(\Omega)$.
+See [the component-dependent shift](PlanarEigenvalueComparison/OpenSetComparison.lean).
 
 ## Formalization
 
-The development defines the planar Lipschitz-domain class, complex Sobolev
-form domains, and ordered weak Laplacian spectra. It formalizes the period
-equations, their behavior at Dirichlet resonance, and the Fourier argument
-that yields two negative directions for the Helmholtz form. Spectral counting
-then gives the strict inequality in [the main proof](PlanarEigenvalueComparison/Main.lean).
+The proof on each connected Lipschitz domain formalizes the period equations
+at Dirichlet resonance and the Fourier argument that yields two negative
+directions for the Helmholtz form.
+See [the connected case](PlanarEigenvalueComparison/Main.lean).
+
+For a general Lipschitz open set, the development proves that its connected
+components are finitely many Lipschitz domains. Restriction and extension by
+zero give an eigenspace decomposition for the weak Dirichlet and Neumann
+Laplacians. The proof adds the Dirichlet count at or below the threshold and the
+Neumann count strictly below it over the components.
+See [the spectral count identities](PlanarEigenvalueComparison/ComponentSpectrum.lean).
 
 ## Verification
 

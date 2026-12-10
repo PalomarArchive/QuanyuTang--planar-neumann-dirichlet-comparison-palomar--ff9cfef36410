@@ -93,10 +93,23 @@ private def extendGradient (hΩ : Ω ≤ M) : GradientL2 Ω →L[ℂ] GradientL2
     (ContinuousLinearMap.pi fun i : Fin 2 =>
       (extendL2 hΩ).toContinuousLinearMap.comp (PiLp.proj 2 (fun _ : Fin 2 => L2 Ω) i))
 
-private def extendAmbient (hΩ : Ω ≤ M) : SobolevAmbient Ω →L[ℂ] SobolevAmbient M :=
+/-- Extend a candidate Sobolev function and gradient by zero componentwise. -/
+def extendAmbient (hΩ : Ω ≤ M) : SobolevAmbient Ω →L[ℂ] SobolevAmbient M :=
   (WithLp.prodContinuousLinearEquiv 2 ℂ (L2 M) (GradientL2 M)).symm.toContinuousLinearMap.comp
     (((extendL2 hΩ).toContinuousLinearMap.comp (WithLp.fstL 2 ℂ (L2 Ω) (GradientL2 Ω))).prod
       ((extendGradient hΩ).comp (WithLp.sndL 2 ℂ (L2 Ω) (GradientL2 Ω))))
+
+private theorem extendAmbient_fst_aux (w : SobolevAmbient Ω) :
+    (extendAmbient hΩ w).fst = extendL2 hΩ w.fst := rfl
+
+private theorem extendAmbient_snd_apply_aux (w : SobolevAmbient Ω) (i : Fin 2) :
+    (extendAmbient hΩ w).snd i = extendL2 hΩ (w.snd i) := rfl
+
+theorem extendAmbient_fst (w : SobolevAmbient Ω) :
+    (extendAmbient hΩ w).fst = extendL2 hΩ w.fst := extendAmbient_fst_aux hΩ w
+
+theorem extendAmbient_snd_apply (w : SobolevAmbient Ω) (i : Fin 2) :
+    (extendAmbient hΩ w).snd i = extendL2 hΩ (w.snd i) := extendAmbient_snd_apply_aux hΩ w i
 
 /-- View a smooth compactly supported test function as a test function on a larger open set. -/
 @[expose] def enlargeTest {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

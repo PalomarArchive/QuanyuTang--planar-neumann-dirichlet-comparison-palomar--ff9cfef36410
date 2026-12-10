@@ -4,9 +4,10 @@ version: "v0.4"
 project:
   name: "Strict planar Neumann–Dirichlet eigenvalue comparison"
   description: >-
-    A Lean 4 development of the strict two-place eigenvalue shift for bounded
-    connected planar Lipschitz domains. The weak Laplace eigenvalues are
-    indexed from one and counted with multiplicity.
+    A Lean 4 development of the strict two-place eigenvalue shift for nonempty
+    bounded planar Lipschitz open sets. The weak Laplace eigenvalues are indexed
+    from one and counted with multiplicity. For a set with r connected
+    components the proof also gives a strict shift of r + 1.
   authors:
     - "Yulong Li"
     - "Quanyu Tang"
@@ -21,7 +22,7 @@ classification:
   msc2020: ["35P15", "35J05"]
 
 sources:
-  - title: "Strict planar Neumann–Dirichlet comparison"
+  - title: "A sharp comparison between Dirichlet and Neumann eigenvalues on planar open sets"
     authors:
       - "Yulong Li"
       - "Quanyu Tang"

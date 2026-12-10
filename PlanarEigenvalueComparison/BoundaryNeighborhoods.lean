@@ -5,7 +5,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
-/-! # Exterior neighborhoods in flattened Lipschitz charts -/
+/-! # Interior and exterior neighborhoods in flattened Lipschitz charts -/
 
 @[expose] public noncomputable section
 
@@ -68,6 +68,68 @@ private theorem isConnected_lower_half_ball {X : Type*} [NormedAddCommGroup X] [
   rw [heq]
   exact (isConnected_ball hδ).prod (isConnected_Ioo (neg_lt_zero.mpr hδ))
 
+private theorem isConnected_upper_half_ball {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {δ : ℝ} (hδ : 0 < δ) : IsConnected (ball (0 : X × ℝ) δ ∩ {z | 0 < z.2}) := by
+  have heq : ball (0 : X × ℝ) δ ∩ {z | 0 < z.2} = ball (0 : X) δ ×ˢ Ioo 0 δ := by
+    rw [show (0 : X × ℝ) = (0, 0) from rfl, ← ball_prod_same, Real.ball_eq_Ioo]
+    ext z
+    simp only [mem_inter_iff, mem_prod, mem_Ioo, mem_ofPred_eq, zero_sub, zero_add]
+    constructor
+    · rintro ⟨⟨h₁, _, h₃⟩, h₂⟩
+      exact ⟨h₁, h₂, h₃⟩
+    · rintro ⟨h₁, h₂, h₃⟩
+      exact ⟨⟨h₁, (neg_lt_zero.mpr hδ).trans h₂, h₃⟩, h₂⟩
+  rw [heq]
+  exact (isConnected_ball hδ).prod (isConnected_Ioo hδ)
+
+private theorem exists_flattened_chart_ball (p : Point) (e : Point ≃ₗᵢ[ℝ] Point) (k : Fin 2)
+    (g : EuclideanSpace ℝ {j : Fin 2 // j ≠ k} → ℝ) (hg : Continuous g) (hg₀ : g 0 = 0)
+    {r : ℝ} (hr : 0 < r) :
+    let Φ := flattenChart p e k g hg
+    Φ p = 0 ∧ ∃ δ : ℝ, 0 < δ ∧ Φ.symm '' ball 0 δ ⊆ ball p r := by
+  let Φ := flattenChart p e k g hg
+  have hΦp : Φ p = 0 := by
+    have ht : tangent k (0 : Point) = 0 := by ext i; simp [tangent]
+    change (tangent k (e (p - p)), chartHeight p e k g p) = (0, 0)
+    simp [chartHeight, ht, hg₀]
+  obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.mp (Φ.isOpenMap (ball p r) isOpen_ball) 0
+    ⟨p, mem_ball_self hr, hΦp⟩
+  refine ⟨hΦp, δ, hδ, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  obtain ⟨y, hy, rfl⟩ := hsub hz
+  change Φ.symm (Φ y) ∈ ball p r
+  rwa [Φ.symm_apply_apply]
+
+set_option maxHeartbeats 650000 in
+/-- A Lipschitz open set is connected within a sufficiently small open
+neighborhood of each boundary point. -/
+theorem HasLipschitzBoundary.exists_connected_interior_neighborhood {Ω : Set Point}
+    (hΩ : HasLipschitzBoundary Ω) {p : Point} (hp : p ∈ frontier Ω) :
+    ∃ U : Set Point, IsOpen U ∧ p ∈ U ∧ IsConnected (U ∩ Ω) := by
+  obtain ⟨e, k, r, K, g, hr, hg₀, hg, hchart⟩ := hΩ.exists_chart_with_global_profile hp
+  let Φ := flattenChart p e k g hg.continuous
+  have hΦ (x : Point) : (Φ x).2 = chartHeight p e k g x := rfl
+  obtain ⟨hΦp, δ, hδ, hUb⟩ := exists_flattened_chart_ball p e k g hg.continuous hg₀ hr
+  let B := ball (0 : EuclideanSpace ℝ {j : Fin 2 // j ≠ k} × ℝ) δ
+  let U := Φ.symm '' B
+  have hlocal (z : EuclideanSpace ℝ {j : Fin 2 // j ≠ k} × ℝ) (hz : z ∈ B) :
+      Φ.symm z ∈ Ω ↔ 0 < z.2 := by
+    have hx : Φ.symm z ∈ ball p r := hUb ⟨z, hz, rfl⟩
+    have heq : chartHeight p e k g (Φ.symm z) = z.2 :=
+      (hΦ _).symm.trans (congrArg Prod.snd (Φ.apply_symm_apply z))
+    exact (hchart _ hx).trans (by rw [heq])
+  have hint : U ∩ Ω = Φ.symm '' (B ∩ {z | 0 < z.2}) := by
+    ext x
+    constructor
+    · rintro ⟨⟨z, hz, rfl⟩, hx⟩
+      exact ⟨z, ⟨hz, (hlocal z hz).mp hx⟩, rfl⟩
+    · rintro ⟨z, ⟨hz, hpos⟩, rfl⟩
+      exact ⟨⟨z, hz, rfl⟩, (hlocal z hz).mpr hpos⟩
+  refine ⟨U, Φ.symm.isOpenMap _ isOpen_ball, ⟨0, mem_ball_self hδ, ?_⟩, ?_⟩
+  · rw [← hΦp, Φ.symm_apply_apply]
+  · rw [hint]
+    exact (isConnected_upper_half_ball hδ).image Φ.symm Φ.symm.continuous.continuousOn
+
 set_option maxHeartbeats 650000 in
 /-- Every boundary point has an open neighborhood in which the open
 exterior of a Lipschitz domain is connected. -/
@@ -77,19 +139,9 @@ theorem HasLipschitzBoundary.exists_connected_exterior_neighborhood {Ω : Set Po
   obtain ⟨e, k, r, K, g, hr, hg₀, hg, hchart⟩ := hΩ.exists_chart_with_global_profile hp
   let Φ := flattenChart p e k g hg.continuous
   have hΦ (x : Point) : (Φ x).2 = chartHeight p e k g x := rfl
-  have hΦp : Φ p = 0 := by
-    have ht : tangent k (0 : Point) = 0 := by ext i; simp [tangent]
-    change (tangent k (e (p - p)), chartHeight p e k g p) = (0, 0)
-    simp [chartHeight, ht, hg₀]
-  have hopen : IsOpen (Φ '' ball p r) := Φ.isOpenMap _ isOpen_ball
-  have hzero : 0 ∈ Φ '' ball p r := ⟨p, mem_ball_self hr, hΦp⟩
-  obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.mp hopen 0 hzero
+  obtain ⟨hΦp, δ, hδ, hUb⟩ := exists_flattened_chart_ball p e k g hg.continuous hg₀ hr
   let B := ball (0 : EuclideanSpace ℝ {j : Fin 2 // j ≠ k} × ℝ) δ
   let U := Φ.symm '' B
-  have hUb : U ⊆ ball p r := by
-    rintro _ ⟨z, hz, rfl⟩
-    obtain ⟨y, hy, rfl⟩ := hsub hz
-    simpa using hy
   have hext : U ∩ (closure Ω)ᶜ = Φ.symm '' (B ∩ {z | z.2 < 0}) := by
     ext x
     constructor
