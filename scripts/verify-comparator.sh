@@ -13,8 +13,9 @@ for executable in leanchecker leanexport nanoda_bin con-ron; do
   fi
 done
 
-runner_config=$(mktemp)
-trap 'rm -f -- "$runner_config"' EXIT
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+runner_config="$scratch/comparator.json"
 
 # Palomar supplies its independent kernels when it runs the comparator.
 python3 - comparator.json "$runner_config" "$lean_prefix" <<'PY'
@@ -31,4 +32,5 @@ config["external_kernels"] = {
 destination.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 PY
 
-lake comparator --config "$runner_config"
+python3 scripts/export-canonical-challenge.py "$lean_prefix" "$scratch"
+lake comparator --config "$runner_config" --challenge-from-export "$scratch/challenge.jsonl"

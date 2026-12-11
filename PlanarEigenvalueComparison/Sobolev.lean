@@ -145,7 +145,8 @@ theorem H1.value_injective (Ω : Opens Point) : Function.Injective (value Ω) :=
   exact Subtype.ext (WithLp.ofLp_injective 2 (Prod.ext huv (hu.unique (huv.symm ▸ hv))))
 
 set_option maxHeartbeats 500000 in
-private theorem smooth_test_integration_by_parts {Ω : Opens Point} {f : Point → ℂ}
+/-- Integration by parts against a compactly supported real test function. -/
+theorem smooth_test_integration_by_parts {Ω : Opens Point} {f : Point → ℂ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) (i : Fin 2) (φ : 𝓓(Ω, ℝ)) :
     (∫ x in (Ω : Set Point), testPartial i φ x • f x) =
       -(∫ x in (Ω : Set Point), φ x • fderiv ℝ f x (EuclideanSpace.single i 1)) := by

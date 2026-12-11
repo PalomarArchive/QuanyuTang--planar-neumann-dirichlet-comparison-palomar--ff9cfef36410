@@ -46,9 +46,12 @@ lake env lean verification/Audit.lean
 ```
 
 [`Challenge.lean`](Challenge.lean) states the theorem for Palomar and
-[`Solution.lean`](Solution.lean) proves it. The comparator configuration checks
-the statement and permits `propext`, `Classical.choice`, and `Quot.sound`.
-On Linux with bubblewrap, run `bash scripts/verify-comparator.sh` to replay the
-proof with Lean, `nanoda`, and `con-ron`. GitHub Actions runs both checks.
+[`Solution.lean`](Solution.lean) proves it. The Challenge contains the domain,
+Sobolev, and spectral definitions used in the statement and can be built with
+only Lean and Mathlib. On Linux with bubblewrap, run
+`bash scripts/verify-comparator.sh`. It compiles and exports the Challenge in
+that restricted environment, compares it with the Solution, and replays the
+proof with Lean, `nanoda`, and `con-ron`. The permitted axioms are `propext`,
+`Classical.choice`, and `Quot.sound`. GitHub Actions runs both checks.
 
 Licensed under [Apache-2.0](LICENSE).
