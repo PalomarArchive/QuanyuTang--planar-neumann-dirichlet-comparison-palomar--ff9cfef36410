@@ -4,6 +4,8 @@ set -euo pipefail
 project_root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$project_root"
 
+python3 scripts/update-challenge.py --check
+
 command -v bwrap >/dev/null
 lean_prefix=$(lean --print-prefix)
 for executable in leanchecker leanexport nanoda_bin con-ron; do

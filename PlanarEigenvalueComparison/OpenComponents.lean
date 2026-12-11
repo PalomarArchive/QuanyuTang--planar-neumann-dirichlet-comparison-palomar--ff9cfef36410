@@ -11,10 +11,6 @@ open Metric Set TopologicalSpace
 
 namespace PlanarEigenvalueComparison
 
-/-- A nonempty bounded Lipschitz open set, with no connectedness assumption. -/
-def IsBoundedLipschitzOpenSet (Ω : Set Point) : Prop :=
-  IsOpen Ω ∧ Ω.Nonempty ∧ Bornology.IsBounded Ω ∧ HasLipschitzBoundary Ω
-
 theorem IsAdmissible.isBoundedLipschitzOpenSet {Ω : Set Point} (hΩ : IsAdmissible Ω) :
     IsBoundedLipschitzOpenSet Ω := ⟨hΩ.1, hΩ.2.1.nonempty, hΩ.2.2⟩
 

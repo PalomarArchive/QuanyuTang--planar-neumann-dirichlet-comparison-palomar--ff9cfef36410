@@ -1,3 +1,4 @@
+/- Generated from PlanarEigenvalueComparison/Definitions.lean by scripts/update-challenge.py. -/
 /-
 The Lipschitz chart and weak-gradient definitions are adapted from the
 Neumann eigenvalue product formalization of Quanyu Tang and Zuoqin Wang
@@ -22,10 +23,10 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Tactic.Linarith
 
 /-!
-# Strict Neumann–Dirichlet comparison on planar Lipschitz open sets
+# Definitions for the planar Neumann–Dirichlet comparison
 
-The statement and its definitions use only Mathlib. The comparator checks
-these definitions against those used by the solution.
+The proof imports this module. The standalone Palomar Challenge includes
+the same definitions so both elaborate in the same import environment.
 -/
 
 @[expose] public noncomputable section

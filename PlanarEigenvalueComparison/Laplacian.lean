@@ -1,8 +1,6 @@
 module
 
 public import PlanarEigenvalueComparison.Sobolev
-public import Mathlib.LinearAlgebra.Dimension.Basic
-public import Mathlib.LinearAlgebra.SesquilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Tactic.Linarith
 
@@ -15,17 +13,6 @@ open scoped InnerProductSpace
 
 namespace PlanarEigenvalueComparison
 
-/-- The `L²` mass form of two Sobolev functions. -/
-def mass (Ω : Opens Point) : H1 Ω →ₗ⋆[ℂ] H1 Ω →ₗ[ℂ] ℂ :=
-  let j := (H1.value Ω).toLinearMap
-  ((innerₛₗ ℂ).comp j).compl₂ j
-
-/-- The energy form of the nonnegative Laplacian, given by the `L²` inner
-product of the two weak gradients. -/
-def energy (Ω : Opens Point) : H1 Ω →ₗ⋆[ℂ] H1 Ω →ₗ[ℂ] ℂ :=
-  let j := (H1.gradient Ω).toLinearMap
-  ((innerₛₗ ℂ).comp j).compl₂ j
-
 @[simp]
 theorem mass_apply {Ω : Opens Point} (u v : H1 Ω) :
     mass Ω u v = ⟪H1.value Ω u, H1.value Ω v⟫_ℂ := rfl
@@ -36,10 +23,6 @@ theorem energy_apply {Ω : Opens Point} (u v : H1 Ω) :
 
 theorem H1.inner_eq_mass_add_energy {Ω : Opens Point} (u v : H1 Ω) :
     ⟪u, v⟫_ℂ = mass Ω u v + energy Ω u v := rfl
-
-/-- The Helmholtz form `a(u,v) - s ⟪u,v⟫` at real energy `s`. -/
-def helmholtzForm (Ω : Opens Point) (s : ℝ) : H1 Ω →ₗ⋆[ℂ] H1 Ω →ₗ[ℂ] ℂ :=
-  energy Ω - (s : ℂ) • mass Ω
 
 theorem helmholtzForm_isSymm (Ω : Opens Point) (s : ℝ) : (helmholtzForm Ω s).IsSymm := by
   constructor
@@ -68,10 +51,6 @@ theorem IsLaplacianPair.unique {Ω : Opens Point} {V : Submodule ℂ (H1 Ω)}
 /-- The `H¹` distributional solutions of `(-Δ - s)u = 0` on `Ω`. -/
 def helmholtzSolutions (Ω : Opens Point) (s : ℝ) : Submodule ℂ (H1 Ω) :=
   (H10 Ω).orthogonalBilin (helmholtzForm Ω s)
-
-/-- The eigenspace at energy `s` of the weak Laplacian with form domain `V`. -/
-def eigenspace {Ω : Opens Point} (V : Submodule ℂ (H1 Ω)) (s : ℝ) : Submodule ℂ (H1 Ω) :=
-  V ⊓ V.orthogonalBilin (helmholtzForm Ω s)
 
 theorem mem_eigenspace_iff {Ω : Opens Point} {V : Submodule ℂ (H1 Ω)} {s : ℝ} {u : H1 Ω} :
     u ∈ eigenspace V s ↔ IsLaplacianPair V u ((s : ℂ) • H1.value Ω u) := by
@@ -106,16 +85,6 @@ def dirichletEigenspace (Ω : Opens Point) (s : ℝ) : Submodule ℂ (H1 Ω) := 
 /-- The Neumann eigenspace at energy `s`. -/
 def neumannEigenspace (Ω : Opens Point) (s : ℝ) : Submodule ℂ (H1 Ω) := eigenspace ⊤ s
 
-/-- The span of weak eigenspaces whose eigenvalues do not exceed `s`. Its
-complex rank counts these eigenvalues with multiplicity in the discrete spectrum. -/
-def eigenvalueSubspaceLE {Ω : Opens Point} (V : Submodule ℂ (H1 Ω)) (s : ℝ) :
-    Submodule ℂ (H1 Ω) := ⨆ r : Iic s, eigenspace V r
-
-/-- For positive `k`, the `k`-th weak eigenvalue counted with multiplicity. The
-threshold is the infimum of levels at which the sum of eigenspaces has rank at least `k`. -/
-def orderedEigenvalue {Ω : Opens Point} (V : Submodule ℂ (H1 Ω)) (k : ℕ) : ℝ :=
-  sInf {s : ℝ | (k : Cardinal) ≤ Module.rank ℂ (eigenvalueSubspaceLE V s)}
-
 theorem eigenvalueSubspaceLE_eq_bot_of_neg {Ω : Opens Point} (V : Submodule ℂ (H1 Ω))
     {s : ℝ} (hs : s < 0) : eigenvalueSubspaceLE V s = ⊥ := by
   apply le_antisymm _ bot_le
@@ -136,11 +105,5 @@ theorem eigenvalueLevels_bddBelow {Ω : Opens Point} (V : Submodule ℂ (H1 Ω))
 theorem orderedEigenvalue_le_of_rank {Ω : Opens Point} {V : Submodule ℂ (H1 Ω)} {k : ℕ} (hk : 1 ≤ k)
     {s : ℝ} (hs : (k : Cardinal) ≤ Module.rank ℂ (eigenvalueSubspaceLE V s)) :
     orderedEigenvalue V k ≤ s := csInf_le (eigenvalueLevels_bddBelow V hk) hs
-
-/-- The Dirichlet eigenvalue with one-based index `k ≥ 1`. -/
-def dirichletEigenvalue (Ω : Opens Point) (k : ℕ) : ℝ := orderedEigenvalue (H10 Ω) k
-
-/-- The Neumann eigenvalue with one-based index `k ≥ 1`, including the zero mode. -/
-def neumannEigenvalue (Ω : Opens Point) (k : ℕ) : ℝ := orderedEigenvalue (⊤ : Submodule ℂ (H1 Ω)) k
 
 end PlanarEigenvalueComparison
